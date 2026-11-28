@@ -30,7 +30,7 @@ export function RoofStatusPanel({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border p-6 flex flex-col justify-between transition-all duration-500 ${
+      className={`relative overflow-hidden rounded-3xl border p-6 flex flex-col justify-between h-full transition-all duration-500 ${
         theme.card.roofCard
       }`}
     >
@@ -82,7 +82,7 @@ export function RoofStatusPanel({
 
       {/* Dynamic Roof & Clothes Shelter Illustration */}
       <div
-        className={`my-3 py-4 px-3 rounded-2xl border flex flex-col items-center justify-center relative overflow-hidden transition-all duration-500 bg-gradient-to-b ${
+        className={`my-3 py-4 px-3 rounded-2xl border flex flex-col items-center justify-center relative overflow-hidden flex-1 transition-all duration-500 bg-gradient-to-b ${
           theme.illustration.skyBg
         } ${theme.isDark ? 'border-slate-700/80' : 'border-sage/20'}`}
       >
@@ -425,7 +425,7 @@ export function RoofStatusPanel({
       </div>
 
       {/* Quick Action Controls */}
-      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 z-10">
+      <div className="mt-auto pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 z-10">
         <div className="text-xs w-full sm:w-auto text-center sm:text-left">
           {rainDetected ? (
             <span className="text-soft-red font-semibold flex items-center gap-1.5 justify-center sm:justify-start">

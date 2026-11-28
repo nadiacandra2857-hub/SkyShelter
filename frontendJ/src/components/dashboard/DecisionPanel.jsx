@@ -21,7 +21,7 @@ export function DecisionPanel({ decision = 'normal', decisionReason, earlyCloseR
 
   return (
     <div
-      className={`rounded-3xl p-6 border transition-all duration-500 shadow-soft-md flex flex-col justify-between ${
+      className={`rounded-3xl p-6 border transition-all duration-500 shadow-soft-md flex flex-col justify-between h-full ${
         theme.card.decisionCard
       }`}
     >
@@ -79,7 +79,7 @@ export function DecisionPanel({ decision = 'normal', decisionReason, earlyCloseR
 
       {/* Rules Explanatory Checklist */}
       <div
-        className={`mt-5 pt-4 border-t space-y-2 text-xs ${
+        className={`mt-auto pt-4 border-t space-y-2 text-xs ${
           theme.isDark ? 'border-slate-800' : 'border-sage/20'
         }`}
       >
