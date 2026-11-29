@@ -9,17 +9,16 @@ import {
   Cloud,
   CloudRain,
   CloudLightning,
-  Sparkles,
 } from 'lucide-react';
 import RoofStatusPanel from '../components/dashboard/RoofStatusPanel';
 import LocalSensorPanel from '../components/dashboard/LocalSensorPanel';
 import WeatherSummary from '../components/dashboard/WeatherSummary';
 import DecisionPanel from '../components/dashboard/DecisionPanel';
 import RecentActivity from '../components/dashboard/RecentActivity';
+import WeatherSimulationMenu from '../components/dashboard/WeatherSimulationMenu';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import Button from '../components/common/Button';
-import StatusBadge from '../components/common/StatusBadge';
 import useDashboard from '../hooks/useDashboard';
 import useWeather from '../hooks/useWeather';
 import useDeviceControl from '../hooks/useDeviceControl';
@@ -40,6 +39,8 @@ export function DashboardPage() {
     autoCondition,
     overrideTheme,
     setOverrideTheme,
+    isOverridden,
+    simulatedData,
     updateTelemetry,
   } = useWeatherTheme();
 
@@ -154,13 +155,14 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        {/* Action Controls: Segarkan, Simulasi Cuaca (Samping Kanan Segarkan), Panel Kendali */}
+        <div className="flex items-center gap-2.5 flex-wrap">
           <Button
             variant="outline"
             size="sm"
             onClick={refetch}
             leftIcon={RefreshCw}
-            className={`shadow-sm ${
+            className={`shadow-xs ${
               theme.isDark
                 ? 'bg-slate-900 border-slate-700 text-sky-400 hover:bg-slate-800'
                 : isSunny
@@ -172,6 +174,9 @@ export function DashboardPage() {
           >
             Segarkan
           </Button>
+
+          {/* Button Simulasi di Samping Kanan Segarkan */}
+          <WeatherSimulationMenu />
 
           <Button
             variant={isSunny ? 'amber' : isCloudy ? 'slate' : 'sky'}
@@ -191,8 +196,8 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Device Offline Alert Banner if offline */}
-      {data?.connection_status === 'offline' && (
+      {/* Device Offline Alert Banner if offline (hanya tampil jika tidak dalam simulasi) */}
+      {!isOverridden && data?.connection_status === 'offline' && (
         <div
           role="alert"
           className="p-4 rounded-2xl bg-soft-red-light border border-soft-red/40 flex items-start gap-3 text-xs text-soft-red"
@@ -207,45 +212,106 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Main Grid: Asymmetrical Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left / Center Major Column (7 cols): Visual Centerpiece Roof Status */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          {/* 1. Primary Roof Status Panel */}
+      {/* Main Grid: Symmetrical 2 Columns, Equal Height & Width */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        {/* Row 1 - Left: Primary Roof Status Panel */}
+        <div className="flex flex-col h-full">
           <RoofStatusPanel
-            roofStatus={data?.roof_status || 'unknown'}
+            roofStatus={
+              isOverridden
+                ? simulatedData?.roofStatus || 'closed'
+                : data?.roof_status || 'unknown'
+            }
             mode={data?.mode || 'auto'}
-            lastUpdated={data?.last_updated}
+            lastUpdated={isOverridden ? new Date().toISOString() : data?.last_updated}
             onOpenRoof={handleOpen}
             onCloseRoof={handleClose}
             isOperating={isOperating}
-            rainDetected={data?.rain_detected}
-          />
-
-          {/* 2. System Decision Engine Panel */}
-          <DecisionPanel
-            decision={data?.decision || 'normal'}
-            decisionReason={data?.decision_reason}
-            earlyCloseRecommended={data?.early_close_recommended}
+            rainDetected={
+              isOverridden
+                ? Boolean(simulatedData?.rainDetected)
+                : Boolean(data?.rain_detected)
+            }
           />
         </div>
 
-        {/* Right Column (5 cols): Local Sensor & Weather Summary */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          {/* 3. Local Rain Sensor Physical Panel */}
+        {/* Row 1 - Right: Local Rain Sensor Physical Panel */}
+        <div className="flex flex-col h-full">
           <LocalSensorPanel
-            rainSensor={data?.rain_sensor || 'dry'}
-            rainDetected={data?.rain_detected}
-            rainAnalogValue={data?.rain_analog_value ?? (data?.rain_detected ? 320 : 1023)}
-            lightLux={data?.light_lux ?? 680}
-            temperature={data?.temperature ?? 29.5}
-            humidity={data?.humidity ?? 65}
-            lastUpdated={data?.last_updated}
+            rainSensor={
+              isOverridden
+                ? simulatedData?.rainDetected
+                  ? 'wet'
+                  : 'dry'
+                : data?.rain_sensor || 'dry'
+            }
+            rainDetected={
+              isOverridden
+                ? Boolean(simulatedData?.rainDetected)
+                : Boolean(data?.rain_detected)
+            }
+            rainAnalogValue={
+              isOverridden
+                ? simulatedData?.rainAnalogValue ?? 1023
+                : data?.rain_analog_value ?? (data?.rain_detected ? 320 : 1023)
+            }
+            lightLux={
+              isOverridden
+                ? simulatedData?.lightLux ?? 680
+                : data?.light_lux ?? 680
+            }
+            temperature={
+              isOverridden
+                ? simulatedData?.temperature ?? 29.5
+                : data?.temperature ?? 29.5
+            }
+            humidity={
+              isOverridden
+                ? simulatedData?.humidity ?? 65
+                : data?.humidity ?? 65
+            }
+            lastUpdated={isOverridden ? new Date().toISOString() : data?.last_updated}
           />
+        </div>
 
-          {/* 4. Regional Satellite Weather Summary */}
+        {/* Row 2 - Left: System Decision Engine Panel */}
+        <div className="flex flex-col h-full">
+          <DecisionPanel
+            decision={
+              isOverridden
+                ? simulatedData?.decision || 'normal'
+                : data?.decision || 'normal'
+            }
+            decisionReason={
+              isOverridden
+                ? simulatedData?.decisionReason
+                : data?.decision_reason
+            }
+            earlyCloseRecommended={
+              isOverridden
+                ? Boolean(simulatedData?.earlyCloseRecommended)
+                : data?.early_close_recommended
+            }
+          />
+        </div>
+
+        {/* Row 2 - Right: Regional Satellite Weather Summary */}
+        <div className="flex flex-col h-full">
           <WeatherSummary
-            weather={activeWeather ? { ...activeWeather, location: locationLabel || activeWeather.location } : data?.weather_summary}
+            weather={
+              isOverridden
+                ? {
+                    ...(activeWeather || {}),
+                    weather_condition: simulatedData?.weatherConditionText || 'Cerah',
+                    probability_of_rain: simulatedData?.probabilityOfRain ?? 0,
+                    temperature: simulatedData?.temperature ?? 29.5,
+                    humidity: simulatedData?.humidity ?? 65,
+                    location: locationLabel || activeWeather?.location || 'Stasiun Cuaca SkyShelter',
+                  }
+                : activeWeather
+                ? { ...activeWeather, location: locationLabel || activeWeather.location }
+                : data?.weather_summary
+            }
             onRefresh={() => {
               refetch();
               refreshWeather();

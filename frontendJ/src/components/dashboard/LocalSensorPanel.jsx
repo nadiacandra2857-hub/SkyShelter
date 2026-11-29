@@ -1,5 +1,5 @@
 import React from 'react';
-import { Droplets, Sun, Thermometer, Wind, Activity, Info, ShieldOff } from 'lucide-react';
+import { Droplets, Sun, Thermometer, Wind, Activity, ShieldOff } from 'lucide-react';
 import { RAIN_SENSOR_MAP, formatTemp } from '../../utils/formatters';
 import { formatRelativeTime } from '../../utils/formatDate';
 import { useWeatherTheme } from '../../context/WeatherThemeContext';
@@ -91,7 +91,7 @@ export function LocalSensorPanel({
 
   return (
     <div
-      className={`rounded-3xl p-6 border transition-all duration-500 flex flex-col justify-between backdrop-blur-md ${currentStyles.card}`}
+      className={`rounded-3xl p-6 border transition-all duration-500 flex flex-col justify-between h-full backdrop-blur-md ${currentStyles.card}`}
     >
       {/* Top Header */}
       <div>
@@ -135,7 +135,7 @@ export function LocalSensorPanel({
       </div>
 
       {/* Sensor Telemetry Metrics Grid */}
-      <div className={`mt-6 pt-4 border-t ${currentStyles.divider}`}>
+      <div className={`mt-auto pt-4 border-t ${currentStyles.divider}`}>
         <div className="grid grid-cols-2 gap-3 text-xs">
           {/* 1. Nilai Analog Sensor Hujan (ADC) */}
           <div
@@ -287,12 +287,6 @@ export function LocalSensorPanel({
               </span>
             </div>
           </div>
-        </div>
-
-        {/* Banner Penjelasan Sensor Nonaktif */}
-        <div className="mt-3.5 p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-300 flex items-center gap-2">
-          <Info className="w-4 h-4 shrink-0 text-sky-400" />
-          <span>Otomasi atap kanopi jemuran tetap aktif 100% dipandu oleh data cuaca satelit BMKG.</span>
         </div>
 
         {/* Sensor Last Updated Note */}

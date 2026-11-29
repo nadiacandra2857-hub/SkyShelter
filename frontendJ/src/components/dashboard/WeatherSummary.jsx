@@ -47,7 +47,7 @@ export function WeatherSummary({
 
   return (
     <div
-      className={`rounded-3xl p-6 border transition-all duration-500 shadow-soft-md flex flex-col justify-between ${
+      className={`rounded-3xl p-6 border transition-all duration-500 shadow-soft-md flex flex-col justify-between h-full ${
         theme.card.weatherCard
       }`}
     >
@@ -150,7 +150,7 @@ export function WeatherSummary({
 
       {/* Provider & Geo Metadata */}
       <div
-        className={`mt-6 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+        className={`mt-auto pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
           theme.isDark ? 'border-slate-800 text-slate-400' : 'border-sky-100/80 text-muted-gray'
         }`}
       >
