@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Sliders,
   Maximize2,
   Minimize2,
   ShieldAlert,
-  ShieldCheck,
   Clock,
   Wifi,
+  WifiOff,
   Cpu,
   RotateCw,
-  AlertTriangle,
   Info,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
+  CloudRain,
+  Sun,
+  Thermometer,
+  Droplets,
+  Radio,
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import StatusBadge from '../components/common/StatusBadge';
@@ -22,12 +23,15 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import LoadingState from '../components/common/LoadingState';
 import useDeviceControl from '../hooks/useDeviceControl';
 import useDashboard from '../hooks/useDashboard';
+import { useApp } from '../context/AppContext';
 import { useWeatherTheme } from '../context/WeatherThemeContext';
+import settingsService from '../services/settingsService';
 import { ROOF_STATUS_MAP } from '../utils/formatters';
 import { formatTime } from '../utils/formatDate';
 
 export function ControlPage() {
   const { theme, activeCondition } = useWeatherTheme();
+  const { showToast } = useApp();
   const isDark = theme?.isDark;
   const isSunny = activeCondition === 'sunny' && !isDark;
   const isCloudy = activeCondition === 'cloudy' && !isDark;
@@ -48,14 +52,59 @@ export function ControlPage() {
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingCommand, setPendingCommand] = useState(null);
+  const [forecastEnabled, setForecastEnabled] = useState(true);
+  const [savingParam, setSavingParam] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    settingsService
+      .getSettings()
+      .then((res) => {
+        if (active && typeof res?.forecast_feature_enabled === 'boolean') {
+          setForecastEnabled(res.forecast_feature_enabled);
+        }
+      })
+      .catch(() => {
+        if (active && typeof dashboardData?.forecast_feature_enabled === 'boolean') {
+          setForecastEnabled(dashboardData.forecast_feature_enabled);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [dashboardData?.forecast_feature_enabled]);
 
   const roofStatus = device?.roof_status || dashboardData?.roof_status || 'closed';
   const mode = device?.mode || dashboardData?.mode || 'auto';
   const isOnline = (device?.connection_status || dashboardData?.connection_status) === 'online';
   const rainDetected = device?.rain_detected ?? dashboardData?.rain_detected ?? false;
+  const lightStatus = device?.light_status || dashboardData?.light_status || 'bright';
+  const lightLux = device?.light_lux ?? dashboardData?.light_lux;
+  const temperature = device?.temperature ?? dashboardData?.temperature;
+  const lastUpdated = device?.last_updated || dashboardData?.last_updated;
   const isOperating = commandStatus === 'pending' || roofStatus === 'opening' || roofStatus === 'closing';
 
   const statusInfo = ROOF_STATUS_MAP[roofStatus] || ROOF_STATUS_MAP.unknown;
+
+  const handleForecastParamToggle = async (useForecast) => {
+    if (savingParam || forecastEnabled === useForecast) return;
+    setSavingParam(true);
+    try {
+      await settingsService.updateSettings({ forecast_feature_enabled: useForecast });
+      setForecastEnabled(useForecast);
+      await refetchDashboard();
+      showToast(
+        useForecast
+          ? 'Parameter aktif: Sensor IoT + Prediksi Cuaca (Early-Close).'
+          : 'Parameter aktif: Sensor IoT Saja (Ground Truth Lokal).',
+        'success'
+      );
+    } catch (err) {
+      showToast(err?.message || 'Gagal mengubah parameter keputusan.', 'error');
+    } finally {
+      setSavingParam(false);
+    }
+  };
 
   const handleCommandClick = (cmd) => {
     // Jika membuka atap saat hujan terdeteksi, safety lock memblokir
@@ -207,6 +256,104 @@ export function ControlPage() {
           >
             Mode Manual
           </button>
+        </div>
+      </div>
+
+      {/* Prominent IoT Connection Status Banner */}
+      <div
+        className={`rounded-2xl p-4 sm:p-5 border transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+          isOnline
+            ? isDark
+              ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-100'
+              : 'bg-emerald-50/90 border-emerald-200 text-emerald-950 shadow-sm'
+            : isDark
+            ? 'bg-slate-900/70 border-amber-500/40 text-slate-200'
+            : 'bg-amber-50/80 border-amber-200 text-amber-950 shadow-sm'
+        }`}
+      >
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+              isOnline
+                ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25'
+                : isDark
+                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                : 'bg-amber-100 text-amber-600'
+            }`}
+          >
+            {isOnline ? <Wifi className="w-5 h-5" /> : <WifiOff className="w-5 h-5" />}
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                  isOnline
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                  }`}
+                />
+                {isOnline ? 'IoT Terhubung (Online)' : 'IoT Terputus (Offline)'}
+              </span>
+              <span className={`font-mono text-xs font-semibold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                {deviceId}
+              </span>
+            </div>
+            <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {isOnline
+                ? `ESP8266 aktif mengirim telemetri & siap menerima perintah.${lastUpdated ? ` Sinkron terakhir: ${formatTime(lastUpdated)}` : ''}`
+                : `Menunggu sinyal heartbeat dari ESP8266 via broker MQTT.${lastUpdated ? ` Terakhir aktif: ${formatTime(lastUpdated)}` : ''}`}
+            </p>
+          </div>
+        </div>
+
+        {/* Live Telemetry Quick Badges */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div
+            className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-medium ${
+              rainDetected
+                ? isDark
+                  ? 'bg-red-950/60 border-red-500/40 text-red-300'
+                  : 'bg-red-50 border-red-200 text-red-700'
+                : isDark
+                ? 'bg-slate-800/80 border-slate-700 text-slate-200'
+                : 'bg-white border-slate-200 text-slate-700'
+            }`}
+          >
+            <Droplets className="w-3.5 h-3.5" />
+            <span>{rainDetected ? 'Hujan Terdeteksi' : 'Sensor Kering'}</span>
+          </div>
+
+          <div
+            className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-medium ${
+              isDark
+                ? 'bg-slate-800/80 border-slate-700 text-slate-200'
+                : 'bg-white border-slate-200 text-slate-700'
+            }`}
+          >
+            <Sun className="w-3.5 h-3.5 text-amber-500" />
+            <span>
+              {lightStatus === 'dark' ? 'Gelap' : 'Terang'}
+              {lightLux != null ? ` (${Math.round(lightLux)} lx)` : ''}
+            </span>
+          </div>
+
+          {temperature != null && (
+            <div
+              className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-medium ${
+                isDark
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-200'
+                  : 'bg-white border-slate-200 text-slate-700'
+              }`}
+            >
+              <Thermometer className="w-3.5 h-3.5 text-sky-500" />
+              <span>{Number(temperature).toFixed(1)}°C</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -395,6 +542,128 @@ export function ControlPage() {
               </div>
             )}
           </div>
+
+          {/* Parameter Sumber Keputusan: Prediksi Cuaca vs IoT Saja */}
+          <div
+            className={`rounded-3xl p-6 transition-all duration-300 ${
+              isDark
+                ? 'bg-slate-900/70 border border-slate-700/60 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.5)]'
+                : isSunny
+                ? 'bg-white border border-amber-100/80 shadow-sm shadow-amber-100/50'
+                : isCloudy
+                ? 'bg-white border border-slate-200/80 shadow-sm'
+                : 'bg-white border border-sky-100/80 shadow-soft-md'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                    isDark
+                      ? 'bg-slate-800 text-sky-400 border border-slate-700'
+                      : isSunny
+                      ? 'bg-amber-50 text-amber-500 border border-amber-200/80'
+                      : isCloudy
+                      ? 'bg-slate-100 text-slate-700 border border-slate-300'
+                      : 'bg-sky-50 text-sky-500'
+                  }`}
+                >
+                  <Radio className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-charcoal'}`}>
+                    Parameter Pengambilan Keputusan
+                  </h4>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>
+                    Pilih sumber acuan sistem saat Mode Otomatis berjalan
+                  </p>
+                </div>
+              </div>
+              {savingParam && (
+                <span className={`text-[11px] font-medium ${isDark ? 'text-sky-400' : 'text-sky-600'}`}>
+                  Menyimpan...
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Option 1: Prediksi Cuaca + Sensor IoT */}
+              <button
+                type="button"
+                disabled={savingParam}
+                onClick={() => handleForecastParamToggle(true)}
+                className={`p-4 rounded-2xl border text-left transition-all duration-200 ${
+                  forecastEnabled
+                    ? isDark
+                      ? 'bg-sky-500/15 border-sky-400 text-white shadow-sm'
+                      : isSunny
+                      ? 'bg-amber-50/90 border-amber-400 text-amber-950 shadow-sm'
+                      : 'bg-sky-50/90 border-sky-400 text-sky-950 shadow-sm'
+                    : isDark
+                    ? 'bg-slate-800/50 border-slate-700/60 text-slate-300 hover:border-slate-600'
+                    : 'bg-slate-50/70 border-slate-200 text-slate-600 hover:bg-slate-100/70'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <CloudRain className={`w-4 h-4 ${forecastEnabled ? 'text-sky-500' : 'text-slate-400'}`} />
+                    <span className="text-xs font-bold">Prediksi Cuaca + IoT</span>
+                  </div>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      forecastEnabled
+                        ? 'border-sky-500 bg-sky-500'
+                        : isDark
+                        ? 'border-slate-600'
+                        : 'border-slate-300'
+                    }`}
+                  >
+                    {forecastEnabled && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>
+                  Menggabungkan data prakiraan hujan (Early-Close) dengan sensor fisik ESP8266.
+                </p>
+              </button>
+
+              {/* Option 2: Sensor IoT Saja */}
+              <button
+                type="button"
+                disabled={savingParam}
+                onClick={() => handleForecastParamToggle(false)}
+                className={`p-4 rounded-2xl border text-left transition-all duration-200 ${
+                  !forecastEnabled
+                    ? isDark
+                      ? 'bg-emerald-500/15 border-emerald-400 text-white shadow-sm'
+                      : 'bg-emerald-50/90 border-emerald-400 text-emerald-950 shadow-sm'
+                    : isDark
+                    ? 'bg-slate-800/50 border-slate-700/60 text-slate-300 hover:border-slate-600'
+                    : 'bg-slate-50/70 border-slate-200 text-slate-600 hover:bg-slate-100/70'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <Cpu className={`w-4 h-4 ${!forecastEnabled ? 'text-emerald-500' : 'text-slate-400'}`} />
+                    <span className="text-xs font-bold">Sensor IoT Saja (Lokal)</span>
+                  </div>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      !forecastEnabled
+                        ? 'border-emerald-500 bg-emerald-500'
+                        : isDark
+                        ? 'border-slate-600'
+                        : 'border-slate-300'
+                    }`}
+                  >
+                    {!forecastEnabled && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>
+                  Keputusan murni berdasarkan sensor hujan & LDR fisik pada ESP8266 tanpa API cuaca.
+                </p>
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Right Column (5 cols): Device Telemetry & Specs */}
@@ -473,7 +742,7 @@ export function ControlPage() {
                       : 'text-sky-400'
                   }`}
                 >
-                  {mode === 'auto' ? 'Otomatis (Smart AI + Sensor)' : 'Manual (Pengguna)'}
+                  {mode === 'auto' ? (forecastEnabled ? 'Otomatis (Cuaca + IoT)' : 'Otomatis (Sensor IoT Saja)') : 'Manual (Pengguna)'}
                 </span>
               </div>
 
@@ -482,8 +751,19 @@ export function ControlPage() {
                   isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-slate-50'
                 }`}
               >
-                <span className={isDark ? 'text-slate-400' : 'text-muted-gray'}>Motor Stepper Actuator</span>
-                <span className={`font-semibold ${isDark ? 'text-white' : 'text-charcoal'}`}>NEMA 17 + A4988 Driver</span>
+                <span className={isDark ? 'text-slate-400' : 'text-muted-gray'}>Parameter Acuan</span>
+                <span className={`font-semibold ${forecastEnabled ? 'text-sky-500' : 'text-emerald-500'}`}>
+                  {forecastEnabled ? 'Prediksi Cuaca + IoT' : 'Sensor IoT Saja'}
+                </span>
+              </div>
+
+              <div
+                className={`flex items-center justify-between p-2.5 rounded-xl ${
+                  isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-slate-50'
+                }`}
+              >
+                <span className={isDark ? 'text-slate-400' : 'text-muted-gray'}>Aktuator Motor</span>
+                <span className={`font-semibold ${isDark ? 'text-white' : 'text-charcoal'}`}>DC Motor + L9110S & Limit Switch</span>
               </div>
 
               <div

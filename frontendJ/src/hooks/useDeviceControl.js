@@ -25,6 +25,10 @@ export function useDeviceControl(deviceId = 'roof-001') {
   useEffect(() => {
     fetchStatus();
 
+    const interval = setInterval(() => {
+      fetchStatus();
+    }, 5000);
+
     const handleStateChange = (e) => {
       if (e.detail) {
         setDevice((prev) => ({
@@ -41,6 +45,7 @@ export function useDeviceControl(deviceId = 'roof-001') {
 
     window.addEventListener('roof:state_changed', handleStateChange);
     return () => {
+      clearInterval(interval);
       window.removeEventListener('roof:state_changed', handleStateChange);
     };
   }, [fetchStatus]);
