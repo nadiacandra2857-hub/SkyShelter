@@ -1,17 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Clock, User, LogOut, Radio } from 'lucide-react';
+import { Shield, Clock, User, LogOut, Radio, Bell, BellRing, BellOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useApp } from '../../context/AppContext';
 import { useWeatherTheme } from '../../context/WeatherThemeContext';
 import { formatFullDate, formatTime } from '../../utils/formatDate';
+import {
+  getNotificationPermission,
+  requestBrowserNotificationPermission,
+  sendBrowserNotification,
+} from '../../utils/browserNotification';
 import { USE_MOCK_DATA } from '../../services/apiClient';
 
 export function Topbar() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notifPerm, setNotifPerm] = useState(getNotificationPermission);
   const { user, logout } = useAuth();
+  const { showToast } = useApp();
   const { theme } = useWeatherTheme();
   const navigate = useNavigate();
+
+  const handleEnableBrowserNotif = async () => {
+    if (notifPerm === 'unsupported') {
+      showToast('Browser Anda tidak mendukung notifikasi desktop.', 'warning');
+      return;
+    }
+    if (notifPerm === 'denied') {
+      showToast('Izin notifikasi diblokir browser. Aktifkan melalui ikon gembok/setelan situs di address bar.', 'warning', 6000);
+      return;
+    }
+    if (notifPerm === 'granted') {
+      sendBrowserNotification(
+        'SkyShelter: Tes Notifikasi',
+        'Notifikasi browser aktif! Anda akan menerima peringatan dini hujan secara langsung.',
+        'skyshelter-test'
+      );
+      return;
+    }
+    const result = await requestBrowserNotificationPermission();
+    setNotifPerm(result);
+    if (result === 'granted') {
+      sendBrowserNotification(
+        'SkyShelter: Notifikasi Aktif',
+        'Peringatan dini hujan & sensor atap akan dikirim ke notifikasi browser Anda.',
+        'skyshelter-enabled'
+      );
+      showToast('Notifikasi browser berhasil diaktifkan.', 'success');
+    } else if (result === 'denied') {
+      showToast('Izin notifikasi ditolak oleh browser.', 'warning');
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -110,7 +149,48 @@ export function Topbar() {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 md:gap-3">
-
+        {/* Browser Notification Permission & Test Button */}
+        {notifPerm !== 'unsupported' && (
+          <button
+            type="button"
+            onClick={handleEnableBrowserNotif}
+            title={
+              notifPerm === 'granted'
+                ? 'Notifikasi browser aktif (klik untuk tes)'
+                : notifPerm === 'denied'
+                ? 'Notifikasi diblokir di pengaturan browser'
+                : 'Aktifkan notifikasi browser'
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+              notifPerm === 'granted'
+                ? theme.isDark
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                  : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                : notifPerm === 'denied'
+                ? theme.isDark
+                  ? 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'
+                  : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                : theme.isDark
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+            }`}
+          >
+            {notifPerm === 'granted' ? (
+              <BellRing className="w-3.5 h-3.5" />
+            ) : notifPerm === 'denied' ? (
+              <BellOff className="w-3.5 h-3.5" />
+            ) : (
+              <Bell className="w-3.5 h-3.5 animate-pulse" />
+            )}
+            <span className="hidden sm:inline">
+              {notifPerm === 'granted'
+                ? 'Notif Aktif'
+                : notifPerm === 'denied'
+                ? 'Notif Diblokir'
+                : 'Aktifkan Notif'}
+            </span>
+          </button>
+        )}
 
         {/* Profile Dropdown */}
         <div className="relative">

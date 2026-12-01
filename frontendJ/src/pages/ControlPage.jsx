@@ -409,6 +409,26 @@ export function ControlPage() {
               </div>
             )}
 
+            {/* Early-Close Forecast Warning Notice */}
+            {!rainDetected && dashboardData?.decision === 'early_close' && roofStatus !== 'closed' && (
+              <div
+                role="alert"
+                className={`mb-6 p-4 rounded-2xl flex items-start gap-3 text-xs ${
+                  isDark
+                    ? 'bg-amber-950/60 border border-amber-500/40 text-amber-200'
+                    : 'bg-amber-50 border border-amber-200 text-amber-900'
+                }`}
+              >
+                <CloudRain className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" />
+                <div>
+                  <h5 className="font-bold">Peringatan Dini Hujan (Early-Close)</h5>
+                  <p className={`mt-0.5 leading-relaxed ${isDark ? 'text-amber-100/80' : 'text-amber-800'}`}>
+                    {dashboardData?.decision_reason || 'Prakiraan cuaca mendeteksi potensi hujan tinggi. Disarankan segera menutup atap sebelum hujan turun.'}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Dual Massive Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Button Buka Atap */}

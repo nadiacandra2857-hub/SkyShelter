@@ -133,38 +133,38 @@ export function HistoryPage() {
         {/* Export CSV Buttons */}
         <div className="flex items-center gap-2">
           <Button
-            variant={isCloudy ? 'slate' : 'outline'}
+            variant="custom"
             size="sm"
             onClick={() => exportCsv('sensors')}
             isLoading={exporting}
             leftIcon={Download}
-            className={
+            className={`font-semibold border transition-all ${
               isDark
                 ? 'bg-slate-900 border-slate-700 text-sky-400 hover:bg-slate-800'
                 : isSunny
                 ? 'bg-white border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300'
                 : isCloudy
-                ? 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/30'
+                ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
                 : 'bg-white border-sky-200 text-sky-700 hover:bg-sky-50'
-            }
+            }`}
           >
-            Ekspor CSV Sensor
+            Ekspor PDF Sensor
           </Button>
           <Button
-            variant={isSunny ? 'amber' : isCloudy ? 'slate' : 'sky'}
+            variant="custom"
             size="sm"
             onClick={() => exportCsv('activities')}
             isLoading={exporting}
             leftIcon={Download}
-            className={
+            className={`font-semibold transition-all ${
               isSunny
-                ? 'bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-soft shadow-amber-500/20 ring-1 ring-amber-400/30'
+                ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-soft shadow-amber-500/20 ring-1 ring-amber-400/30'
                 : isCloudy
                 ? 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/30'
-                : ''
-            }
+                : 'bg-sky-500 hover:bg-sky-600 text-white shadow-soft shadow-sky-100 ring-1 ring-sky-400/30'
+            }`}
           >
-            Ekspor CSV Log
+            Ekspor PDF Log
           </Button>
         </div>
       </div>
@@ -464,7 +464,7 @@ export function HistoryPage() {
             >
               <span className={`text-xs block mb-1 ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>Akurasi Prediksi</span>
               <h4 className={`text-3xl font-extrabold font-sans ${isDark ? 'text-sky-400' : isSunny ? 'text-amber-600' : isCloudy ? 'text-slate-700' : 'text-sky-400'}`}>
-                {evaluation.metrics?.accuracy
+                {evaluation.metrics?.accuracy != null
                   ? `${(evaluation.metrics.accuracy * 100).toFixed(1)}%`
                   : 'N/A'}
               </h4>
@@ -484,7 +484,7 @@ export function HistoryPage() {
             >
               <span className={`text-xs block mb-1 ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>Presisi (Precision)</span>
               <h4 className={`text-3xl font-extrabold font-sans ${isDark ? 'text-white' : 'text-charcoal'}`}>
-                {evaluation.metrics?.precision
+                {evaluation.metrics?.precision != null
                   ? `${(evaluation.metrics.precision * 100).toFixed(1)}%`
                   : 'N/A'}
               </h4>
@@ -504,7 +504,7 @@ export function HistoryPage() {
             >
               <span className={`text-xs block mb-1 ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>Recall (Sensitivitas)</span>
               <h4 className={`text-3xl font-extrabold font-sans ${isDark ? 'text-white' : 'text-charcoal'}`}>
-                {evaluation.metrics?.recall
+                {evaluation.metrics?.recall != null
                   ? `${(evaluation.metrics.recall * 100).toFixed(1)}%`
                   : 'N/A'}
               </h4>
@@ -524,7 +524,7 @@ export function HistoryPage() {
             >
               <span className={`text-xs block mb-1 ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>F1-Score</span>
               <h4 className={`text-3xl font-extrabold font-sans ${isDark ? 'text-sky-400' : isSunny ? 'text-amber-600' : isCloudy ? 'text-slate-700' : 'text-sky-400'}`}>
-                {evaluation.metrics?.f1_score
+                {evaluation.metrics?.f1_score != null
                   ? `${(evaluation.metrics.f1_score * 100).toFixed(1)}%`
                   : 'N/A'}
               </h4>

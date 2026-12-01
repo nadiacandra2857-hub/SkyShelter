@@ -1,6 +1,7 @@
 import json
 import logging
 import math
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any, Tuple
 import httpx
@@ -646,7 +647,342 @@ POPULAR_BMKG_REGIONS: List[Dict[str, Any]] = [
         "latitude": -7.1611,
         "longitude": 113.4744,
     },
+    # --- Seluruh Kabupaten & Kota Lainnya di Jawa Timur ---
+    {
+        "adm4": "35.01.04.1001",
+        "label": "Pacitan, Kab. Pacitan",
+        "subdistrict": "Pacitan",
+        "district": "Pacitan",
+        "city": "Kab. Pacitan",
+        "province": "Jawa Timur",
+        "latitude": -8.1950,
+        "longitude": 111.1050,
+    },
+    {
+        "adm4": "35.02.17.1001",
+        "label": "Ponorogo, Kab. Ponorogo",
+        "subdistrict": "Mangkujayan",
+        "district": "Ponorogo",
+        "city": "Kab. Ponorogo",
+        "province": "Jawa Timur",
+        "latitude": -7.8686,
+        "longitude": 111.4620,
+    },
+    {
+        "adm4": "35.03.11.1001",
+        "label": "Trenggalek, Kab. Trenggalek",
+        "subdistrict": "Ngantru",
+        "district": "Trenggalek",
+        "city": "Kab. Trenggalek",
+        "province": "Jawa Timur",
+        "latitude": -8.0500,
+        "longitude": 111.7083,
+    },
+    {
+        "adm4": "35.04.01.1001",
+        "label": "Tulungagung, Kab. Tulungagung",
+        "subdistrict": "Kampungdalem",
+        "district": "Tulungagung",
+        "city": "Kab. Tulungagung",
+        "province": "Jawa Timur",
+        "latitude": -8.0657,
+        "longitude": 111.9025,
+    },
+    {
+        "adm4": "35.05.10.1001",
+        "label": "Kanigoro, Kab. Blitar",
+        "subdistrict": "Kanigoro",
+        "district": "Kanigoro",
+        "city": "Kab. Blitar",
+        "province": "Jawa Timur",
+        "latitude": -8.1319,
+        "longitude": 112.2197,
+    },
+    {
+        "adm4": "35.72.01.1001",
+        "label": "Kepanjenkidul, Kota Blitar",
+        "subdistrict": "Kepanjenkidul",
+        "district": "Kepanjenkidul",
+        "city": "Kota Blitar",
+        "province": "Jawa Timur",
+        "latitude": -8.0983,
+        "longitude": 112.1681,
+    },
+    {
+        "adm4": "35.06.10.2001",
+        "label": "Ngasem, Kab. Kediri",
+        "subdistrict": "Ngasem",
+        "district": "Ngasem",
+        "city": "Kab. Kediri",
+        "province": "Jawa Timur",
+        "latitude": -7.8014,
+        "longitude": 112.0439,
+    },
+    {
+        "adm4": "35.71.02.1001",
+        "label": "Kota Kediri, Jawa Timur",
+        "subdistrict": "Banjaran",
+        "district": "Kota Kediri",
+        "city": "Kota Kediri",
+        "province": "Jawa Timur",
+        "latitude": -7.8167,
+        "longitude": 112.0114,
+    },
+    {
+        "adm4": "35.07.13.1001",
+        "label": "Kepanjen, Kab. Malang",
+        "subdistrict": "Kepanjen",
+        "district": "Kepanjen",
+        "city": "Kab. Malang",
+        "province": "Jawa Timur",
+        "latitude": -8.1306,
+        "longitude": 112.5731,
+    },
+    {
+        "adm4": "35.79.01.1001",
+        "label": "Kota Batu, Jawa Timur",
+        "subdistrict": "Sisir",
+        "district": "Batu",
+        "city": "Kota Batu",
+        "province": "Jawa Timur",
+        "latitude": -7.8700,
+        "longitude": 112.5283,
+    },
+    {
+        "adm4": "35.08.10.1001",
+        "label": "Lumajang, Kab. Lumajang",
+        "subdistrict": "Tompokersan",
+        "district": "Lumajang",
+        "city": "Kab. Lumajang",
+        "province": "Jawa Timur",
+        "latitude": -8.1335,
+        "longitude": 113.2246,
+    },
+    {
+        "adm4": "35.09.19.1001",
+        "label": "Sumbersari, Kab. Jember",
+        "subdistrict": "Sumbersari",
+        "district": "Sumbersari",
+        "city": "Kab. Jember",
+        "province": "Jawa Timur",
+        "latitude": -8.1721,
+        "longitude": 113.7003,
+    },
+    {
+        "adm4": "35.11.11.1001",
+        "label": "Bondowoso, Kab. Bondowoso",
+        "subdistrict": "Badean",
+        "district": "Bondowoso",
+        "city": "Kab. Bondowoso",
+        "province": "Jawa Timur",
+        "latitude": -7.9135,
+        "longitude": 113.8214,
+    },
+    {
+        "adm4": "35.12.07.1001",
+        "label": "Situbondo, Kab. Situbondo",
+        "subdistrict": "Patokan",
+        "district": "Situbondo",
+        "city": "Kab. Situbondo",
+        "province": "Jawa Timur",
+        "latitude": -7.7061,
+        "longitude": 114.0097,
+    },
+    {
+        "adm4": "35.13.14.1001",
+        "label": "Kraksaan, Kab. Probolinggo",
+        "subdistrict": "Patokan",
+        "district": "Kraksaan",
+        "city": "Kab. Probolinggo",
+        "province": "Jawa Timur",
+        "latitude": -7.7564,
+        "longitude": 113.4150,
+    },
+    {
+        "adm4": "35.74.03.1001",
+        "label": "Kanigaran, Kota Probolinggo",
+        "subdistrict": "Kanigaran",
+        "district": "Kanigaran",
+        "city": "Kota Probolinggo",
+        "province": "Jawa Timur",
+        "latitude": -7.7543,
+        "longitude": 113.2159,
+    },
+    {
+        "adm4": "35.14.14.1001",
+        "label": "Bangil, Kab. Pasuruan",
+        "subdistrict": "Kauman",
+        "district": "Bangil",
+        "city": "Kab. Pasuruan",
+        "province": "Jawa Timur",
+        "latitude": -7.5994,
+        "longitude": 112.7850,
+    },
+    {
+        "adm4": "35.75.02.1001",
+        "label": "Panggungrejo, Kota Pasuruan",
+        "subdistrict": "Panggungrejo",
+        "district": "Panggungrejo",
+        "city": "Kota Pasuruan",
+        "province": "Jawa Timur",
+        "latitude": -7.6453,
+        "longitude": 112.9075,
+    },
+    {
+        "adm4": "35.15.08.1001",
+        "label": "Sidoarjo, Kab. Sidoarjo",
+        "subdistrict": "Sidokumpul",
+        "district": "Sidoarjo",
+        "city": "Kab. Sidoarjo",
+        "province": "Jawa Timur",
+        "latitude": -7.4478,
+        "longitude": 112.7183,
+    },
+    {
+        "adm4": "35.16.08.2001",
+        "label": "Mojosari, Kab. Mojokerto",
+        "subdistrict": "Mojosari",
+        "district": "Mojosari",
+        "city": "Kab. Mojokerto",
+        "province": "Jawa Timur",
+        "latitude": -7.5186,
+        "longitude": 112.5578,
+    },
+    {
+        "adm4": "35.76.02.1001",
+        "label": "Magersari, Kota Mojokerto",
+        "subdistrict": "Magersari",
+        "district": "Magersari",
+        "city": "Kota Mojokerto",
+        "province": "Jawa Timur",
+        "latitude": -7.4705,
+        "longitude": 112.4336,
+    },
+    {
+        "adm4": "35.17.09.1001",
+        "label": "Jombang, Kab. Jombang",
+        "subdistrict": "Kaliwungu",
+        "district": "Jombang",
+        "city": "Kab. Jombang",
+        "province": "Jawa Timur",
+        "latitude": -7.5461,
+        "longitude": 112.2331,
+    },
+    {
+        "adm4": "35.18.13.1001",
+        "label": "Nganjuk, Kab. Nganjuk",
+        "subdistrict": "Payaman",
+        "district": "Nganjuk",
+        "city": "Kab. Nganjuk",
+        "province": "Jawa Timur",
+        "latitude": -7.6051,
+        "longitude": 111.9035,
+    },
+    {
+        "adm4": "35.19.08.1001",
+        "label": "Mejayan, Kab. Madiun",
+        "subdistrict": "Bangunsari",
+        "district": "Mejayan",
+        "city": "Kab. Madiun",
+        "province": "Jawa Timur",
+        "latitude": -7.5472,
+        "longitude": 111.6525,
+    },
+    {
+        "adm4": "35.20.06.1001",
+        "label": "Magetan, Kab. Magetan",
+        "subdistrict": "Selosari",
+        "district": "Magetan",
+        "city": "Kab. Magetan",
+        "province": "Jawa Timur",
+        "latitude": -7.6519,
+        "longitude": 111.3392,
+    },
+    {
+        "adm4": "35.21.09.1001",
+        "label": "Ngawi, Kab. Ngawi",
+        "subdistrict": "Karangtengah",
+        "district": "Ngawi",
+        "city": "Kab. Ngawi",
+        "province": "Jawa Timur",
+        "latitude": -7.4039,
+        "longitude": 111.4461,
+    },
+    {
+        "adm4": "35.22.15.1001",
+        "label": "Bojonegoro, Kab. Bojonegoro",
+        "subdistrict": "Kepatihan",
+        "district": "Bojonegoro",
+        "city": "Kab. Bojonegoro",
+        "province": "Jawa Timur",
+        "latitude": -7.1502,
+        "longitude": 111.8817,
+    },
+    {
+        "adm4": "35.23.16.1001",
+        "label": "Tuban, Kab. Tuban",
+        "subdistrict": "Kutorejo",
+        "district": "Tuban",
+        "city": "Kab. Tuban",
+        "province": "Jawa Timur",
+        "latitude": -6.8978,
+        "longitude": 112.0649,
+    },
+    {
+        "adm4": "35.25.16.1001",
+        "label": "Gresik, Kab. Gresik",
+        "subdistrict": "Sidokumpul",
+        "district": "Gresik",
+        "city": "Kab. Gresik",
+        "province": "Jawa Timur",
+        "latitude": -7.1566,
+        "longitude": 112.6555,
+    },
+    {
+        "adm4": "35.26.01.1001",
+        "label": "Bangkalan, Madura",
+        "subdistrict": "Kemayoran",
+        "district": "Bangkalan",
+        "city": "Kab. Bangkalan",
+        "province": "Jawa Timur",
+        "latitude": -7.0456,
+        "longitude": 112.7351,
+    },
+    {
+        "adm4": "35.27.03.1001",
+        "label": "Sampang, Madura",
+        "subdistrict": "Rongtengah",
+        "district": "Sampang",
+        "city": "Kab. Sampang",
+        "province": "Jawa Timur",
+        "latitude": -7.1872,
+        "longitude": 113.2394,
+    },
+    {
+        "adm4": "35.29.01.1001",
+        "label": "Sumenep, Madura",
+        "subdistrict": "Bangselok",
+        "district": "Kota Sumenep",
+        "city": "Kab. Sumenep",
+        "province": "Jawa Timur",
+        "latitude": -7.0083,
+        "longitude": 113.8617,
+    },
 ]
+
+# Muat seluruh 665 kecamatan di Jawa Timur dari jatim_kecamatan.json (tanpa duplikasi kode kecamatan)
+_JATIM_JSON_PATH = Path(__file__).resolve().parent.parent / "data" / "jatim_kecamatan.json"
+if _JATIM_JSON_PATH.exists():
+    try:
+        with open(_JATIM_JSON_PATH, "r", encoding="utf-8") as _f:
+            _existing_kec_prefixes = {r["adm4"][:8] for r in POPULAR_BMKG_REGIONS if r.get("adm4")}
+            for _kec in json.load(_f):
+                _prefix = (_kec.get("adm4") or "")[:8]
+                if _prefix and _prefix not in _existing_kec_prefixes:
+                    POPULAR_BMKG_REGIONS.append(_kec)
+                    _existing_kec_prefixes.add(_prefix)
+    except Exception as _e:
+        logger.warning(f"Gagal memuat jatim_kecamatan.json: {_e}")
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -859,9 +1195,18 @@ class OpenMeteoAdapter:
         if cur_precip > 0 or cur_code in [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99]:
             cur_pop = max(cur_pop, 90.0)
 
+        m15_times = minutely_15.get("time", [])
         m15_precips = minutely_15.get("precipitation", [])
-        if m15_precips and any(p > 0 for p in m15_precips[:4]):
-            cur_pop = max(cur_pop, 85.0)
+        for t_m15, p_m15 in zip(m15_times, m15_precips):
+            if p_m15 is None:
+                continue
+            try:
+                dt_m15 = parse_iso_or_local(f"{t_m15}:00" if len(t_m15) == 16 else t_m15, now.tzinfo)
+                if dt_m15 and 0 <= (dt_m15 - now).total_seconds() <= 3600 and float(p_m15) > 0:
+                    cur_pop = max(cur_pop, 85.0)
+                    break
+            except Exception:
+                continue
 
         forecast_time = now + timedelta(minutes=settings.EARLY_CLOSE_HORIZON_MINUTES)
 

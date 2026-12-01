@@ -547,7 +547,7 @@ export function SettingsPage() {
             </div>
             <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700/50' : 'bg-slate-50 border-slate-100'}`}>
               <span className={`block text-[11px] ${isDark ? 'text-slate-400' : 'text-muted-gray'}`}>Penyedia Cuaca</span>
-              <span className={`font-bold ${isDark ? 'text-white' : 'text-charcoal'}`}>BMKG Open Data API</span>
+              <span className={`font-bold ${isDark ? 'text-white' : 'text-charcoal'}`}>Open-Meteo API</span>
             </div>
           </div>
 

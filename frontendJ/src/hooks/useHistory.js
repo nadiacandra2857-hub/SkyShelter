@@ -43,13 +43,13 @@ export function useHistory() {
   const handleExport = async (dataType = 'activities') => {
     setExporting(true);
     try {
-      await historyService.exportCsv(dataType);
+      await historyService.exportPdf(dataType);
       showToast(
-        `Berkas CSV ${dataType === 'sensors' ? 'rekaman sensor' : 'riwayat aktivitas'} berhasil diunduh.`,
+        `Berkas PDF ${dataType === 'sensors' ? 'rekaman sensor' : 'riwayat aktivitas'} berhasil diunduh.`,
         'success'
       );
     } catch (err) {
-      showToast(err?.message || 'Gagal mengekspor data CSV.', 'error');
+      showToast(err?.message || 'Gagal mengekspor data PDF.', 'error');
     } finally {
       setExporting(false);
     }
@@ -68,6 +68,7 @@ export function useHistory() {
     exporting,
     error,
     refetch: fetchHistory,
+    exportPdf: handleExport,
     exportCsv: handleExport,
     isMockMode,
   };

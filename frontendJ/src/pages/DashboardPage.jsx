@@ -217,21 +217,13 @@ export function DashboardPage() {
         {/* Row 1 - Left: Primary Roof Status Panel */}
         <div className="flex flex-col h-full">
           <RoofStatusPanel
-            roofStatus={
-              isOverridden
-                ? simulatedData?.roofStatus || 'closed'
-                : data?.roof_status || 'unknown'
-            }
+            roofStatus={data?.roof_status || 'unknown'}
             mode={data?.mode || 'auto'}
-            lastUpdated={isOverridden ? new Date().toISOString() : data?.last_updated}
+            lastUpdated={data?.last_updated}
             onOpenRoof={handleOpen}
             onCloseRoof={handleClose}
             isOperating={isOperating}
-            rainDetected={
-              isOverridden
-                ? Boolean(simulatedData?.rainDetected)
-                : Boolean(data?.rain_detected)
-            }
+            rainDetected={Boolean(data?.rain_detected)}
           />
         </div>
 

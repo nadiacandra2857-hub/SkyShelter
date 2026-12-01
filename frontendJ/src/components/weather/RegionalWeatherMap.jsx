@@ -53,6 +53,21 @@ function unproject(x, y, zoom) {
   return { lat, lon };
 }
 
+/**
+ * Hitung jarak Haversine (km) antara dua koordinat
+ */
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 // Opsi Layer Radar OpenWeatherMap
 const OWM_LAYERS = [
   { id: 'precipitation_new', name: 'Presipitasi Hujan', icon: '🌧️', unit: 'mm' },
@@ -155,6 +170,7 @@ export function RegionalWeatherMap({
   const [selectedCity, setSelectedCity] = useState('all'); // 'all' | 'surabaya' | 'lamongan'
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [radiusKm, setRadiusKm] = useState(15); // 10 | 15 | 25 | 40 | 'all'
   const [activePopupDistrict, setActivePopupDistrict] = useState(null);
   const [viewMode, setViewMode] = useState('map'); // 'map' | 'cards' | 'split'
 
@@ -187,9 +203,23 @@ export function RegionalWeatherMap({
     });
   }, [sectionsWithWeather, selectedCity]);
 
-  // Filter districts
+  // Titik pusat filter radius (GPS user -> koordinat terpilih -> cuaca aktif)
+  const radiusAnchor = useMemo(() => {
+    if (userCoords?.latitude && userCoords?.longitude) {
+      return { lat: userCoords.latitude, lon: userCoords.longitude };
+    }
+    if (selectedCoords?.lat && selectedCoords?.lon) {
+      return { lat: selectedCoords.lat, lon: selectedCoords.lon };
+    }
+    if (currentWeather?.latitude && currentWeather?.longitude) {
+      return { lat: currentWeather.latitude, lon: currentWeather.longitude };
+    }
+    return { lat: -7.2625, lon: 112.7420 };
+  }, [userCoords, selectedCoords, currentWeather]);
+
+  // Filter districts & urutkan dari terdekat lalu batasi maksimal 25 marker agar ringan
   const filteredDistricts = useMemo(() => {
-    return Object.values(districtsMap).filter((d) => {
+    const matches = Object.values(districtsMap).filter((d) => {
       const isSurabaya = d.city === 'Kota Surabaya';
       const isLamongan = d.city.includes('Lamongan');
 
@@ -202,12 +232,31 @@ export function RegionalWeatherMap({
         const matchName = (d.district || '').toLowerCase().includes(q);
         const matchSub = (d.subdistrict || '').toLowerCase().includes(q);
         const matchLabel = (d.label || '').toLowerCase().includes(q);
+        const matchCity = (d.city || '').toLowerCase().includes(q);
         const matchAdm4 = (d.adm4 || '').includes(q);
-        return matchName || matchSub || matchLabel || matchAdm4;
+        return matchName || matchSub || matchLabel || matchCity || matchAdm4;
+      }
+
+      if (radiusKm !== 'all' && radiusAnchor) {
+        if (d.adm4 === adm4) return true;
+        const dist = haversineKm(radiusAnchor.lat, radiusAnchor.lon, d.latitude, d.longitude);
+        return dist <= Number(radiusKm);
       }
       return true;
     });
-  }, [districtsMap, selectedCity, activeSectionId, searchQuery]);
+
+    if (radiusAnchor) {
+      matches.sort((a, b) => {
+        if (a.adm4 === adm4) return -1;
+        if (b.adm4 === adm4) return 1;
+        const da = haversineKm(radiusAnchor.lat, radiusAnchor.lon, a.latitude, a.longitude);
+        const db = haversineKm(radiusAnchor.lat, radiusAnchor.lon, b.latitude, b.longitude);
+        return da - db;
+      });
+    }
+
+    return matches.slice(0, 25);
+  }, [districtsMap, selectedCity, activeSectionId, searchQuery, radiusKm, radiusAnchor, adm4]);
 
   // Hitung tile grid yang perlu di-render
   const visibleTiles = useMemo(() => {
@@ -589,28 +638,53 @@ export function RegionalWeatherMap({
             </div>
           </div>
 
-          {/* Quick Search */}
-          <div className="relative w-full sm:w-60">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari kecamatan..."
-              className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 font-sans transition-colors ${
+          {/* Radius Filter & Quick Search */}
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            <div
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs ${
                 isDark
-                  ? 'bg-slate-800/90 border-slate-700 text-slate-100 placeholder-slate-400'
-                  : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
+                  ? 'bg-slate-800/90 border-slate-700 text-slate-200'
+                  : 'bg-white border-slate-200 text-slate-700'
               }`}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+              title="Batasi marker stasiun dalam radius dari lokasi GPS / titik aktif"
+            >
+              <Compass className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+              <span className="text-[11px] font-medium opacity-75">Radius:</span>
+              <select
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                className="bg-transparent font-bold text-xs focus:outline-none cursor-pointer"
               >
-                ✕
-              </button>
-            )}
+                <option value={10} className="text-slate-900">10 km</option>
+                <option value={15} className="text-slate-900">15 km</option>
+                <option value={25} className="text-slate-900">25 km</option>
+                <option value={40} className="text-slate-900">40 km</option>
+                <option value="all" className="text-slate-900">Semua (Maks 25)</option>
+              </select>
+            </div>
+
+            <div className="relative flex-1 sm:w-52">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari kota/kecamatan..."
+                className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 font-sans transition-colors ${
+                  isDark
+                    ? 'bg-slate-800/90 border-slate-700 text-slate-100 placeholder-slate-400'
+                    : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
+                }`}
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

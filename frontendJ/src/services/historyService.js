@@ -6,6 +6,7 @@ import {
   mockEvaluation,
 } from '../mocks/mockHistory';
 import { exportToCsv } from '../utils/exportCsv';
+import { exportToPdf } from '../utils/exportPdf';
 
 export const historyService = {
   /**
@@ -114,6 +115,26 @@ export const historyService = {
     a.click();
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
+    return true;
+  },
+
+  /**
+   * Ekspor data ke berkas PDF
+   */
+  async exportPdf(dataType = 'activities') {
+    let rows = [];
+    if (USE_MOCK_DATA) {
+      await new Promise((r) => setTimeout(r, 200));
+      rows = dataType === 'sensors' ? mockSensorHistory : mockActivities;
+    } else {
+      const endpoint = dataType === 'sensors' ? '/history/sensors' : '/history/activities';
+      const response = await apiClient.get(endpoint, {
+        params: { page: 1, page_size: 200 },
+      });
+      rows = response.data?.items || [];
+    }
+
+    exportToPdf(rows, dataType);
     return true;
   },
 };

@@ -35,7 +35,7 @@ import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import useWeather from '../hooks/useWeather';
 import { useWeatherTheme } from '../context/WeatherThemeContext';
-import { getWeatherColors, determineWeatherTheme } from '../utils/weatherTheme';
+import { getWeatherColors } from '../utils/weatherTheme';
 import { formatTemp, formatPercentage } from '../utils/formatters';
 import { formatTime, formatDateTime } from '../utils/formatDate';
 
@@ -162,25 +162,7 @@ export function WeatherPage() {
     detectLocation(false);
   };
 
-  // Sinkronkan kondisi cuaca aktif dengan data cuaca Open-Meteo terkini (Hooks selalu terpanggil pertama)
-  useEffect(() => {
-    if (current && updateTelemetry) {
-      updateTelemetry({
-        weatherConditionText: current.weather_condition,
-        probabilityOfRain: current.probability_of_rain,
-      });
-    }
-  }, [current, updateTelemetry]);
-
-  const pageCondition = React.useMemo(() => {
-    if (current?.weather_condition || current?.probability_of_rain !== undefined) {
-      return determineWeatherTheme({
-        weatherConditionText: current.weather_condition,
-        probabilityOfRain: current.probability_of_rain,
-      });
-    }
-    return activeCondition;
-  }, [current, activeCondition]);
+  const pageCondition = activeCondition;
 
   const weatherColors = React.useMemo(() => {
     return getWeatherColors(pageCondition, isDark);
@@ -256,7 +238,7 @@ export function WeatherPage() {
         <div className="flex items-center gap-2 flex-wrap">
           {/* Tombol Deteksi Lokasi GPS Otomatis */}
           <Button
-            variant="slate"
+            variant="custom"
             size="sm"
             onClick={handleTriggerGps}
             isLoading={isLocating}
@@ -265,26 +247,20 @@ export function WeatherPage() {
               isGpsActive
                 ? weatherColors.subtleBtn
                 : isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-xs'
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700'
+                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300 shadow-xs'
             }`}
           >
             {isLocating ? 'Mencari GPS...' : isGpsActive ? 'Lokasi GPS Aktif' : 'Deteksi Lokasi GPS'}
           </Button>
 
           <Button
-            variant={isSunny ? 'amber' : isCloudy ? 'slate' : 'sky'}
+            variant="custom"
             size="sm"
             onClick={refresh}
             isLoading={refreshing}
             leftIcon={RefreshCw}
-            className={
-              isSunny
-                ? 'bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-soft shadow-amber-500/20 ring-1 ring-amber-400/30'
-                : isCloudy
-                ? 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/30'
-                : ''
-            }
+            className={`font-semibold border transition-all ${weatherColors.primaryBtn}`}
           >
             Sinkronkan Cuaca
           </Button>

@@ -26,6 +26,7 @@ export function RoofStatusPanel({
   rainDetected = false,
 }) {
   const { theme, activeCondition } = useWeatherTheme();
+  const isDark = theme?.isDark;
   const statusInfo = ROOF_STATUS_MAP[roofStatus] || ROOF_STATUS_MAP.unknown;
 
   return (
@@ -451,57 +452,51 @@ export function RoofStatusPanel({
         {/* Action Buttons */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
-            variant={
-              roofStatus === 'open'
-                ? activeCondition === 'cloudy'
-                  ? 'outline'
-                  : 'secondary'
-                : activeCondition === 'sunny'
-                ? 'amber'
-                : activeCondition === 'cloudy'
-                ? 'slate'
-                : 'sky'
-            }
+            variant="custom"
             size="md"
             onClick={onOpenRoof}
             disabled={roofStatus === 'open' || isOperating || rainDetected}
             isLoading={isOperating && roofStatus === 'opening'}
             leftIcon={Maximize2}
-            className={`flex-1 sm:flex-initial ${
-              activeCondition === 'sunny'
-                ? 'bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-soft shadow-amber-500/20 ring-1 ring-amber-400/30'
+            className={`flex-1 sm:flex-initial font-semibold ${
+              roofStatus === 'open' || rainDetected
+                ? isDark
+                  ? 'bg-slate-800/80 text-slate-400 border border-slate-700 cursor-not-allowed opacity-60'
+                  : activeCondition === 'sunny'
+                  ? 'bg-amber-50 text-amber-800/70 border border-amber-200 cursor-not-allowed opacity-75'
+                  : activeCondition === 'cloudy'
+                  ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed opacity-75'
+                  : 'bg-sky-50 text-sky-700 border border-sky-200 cursor-not-allowed opacity-75'
+                : activeCondition === 'sunny'
+                ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-soft shadow-amber-500/20 ring-1 ring-amber-400/30'
                 : activeCondition === 'cloudy'
-                ? roofStatus === 'open'
-                  ? 'bg-slate-100 text-slate-500 border-slate-300 cursor-not-allowed opacity-60'
-                  : 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/30'
-                : 'bg-sky-500 hover:bg-sky-600 text-white font-semibold shadow-soft shadow-sky-100 ring-1 ring-sky-400/30'
+                ? 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm ring-1 ring-slate-600/30'
+                : 'bg-sky-500 hover:bg-sky-600 text-white shadow-soft shadow-sky-100 ring-1 ring-sky-400/30'
             }`}
           >
             Buka Atap
           </Button>
           <Button
-            variant={
-              roofStatus === 'closed'
-                ? 'secondary'
-                : activeCondition === 'sunny'
-                ? 'amber'
-                : activeCondition === 'cloudy'
-                ? 'slate'
-                : 'sky'
-            }
+            variant="custom"
             size="md"
             onClick={onCloseRoof}
             disabled={roofStatus === 'closed' || isOperating}
             isLoading={isOperating && roofStatus === 'closing'}
             leftIcon={Minimize2}
-            className={`flex-1 sm:flex-initial ${
+            className={`flex-1 sm:flex-initial font-semibold ${
               roofStatus === 'closed'
-                ? 'opacity-60 cursor-not-allowed'
+                ? isDark
+                  ? 'bg-slate-800/80 text-slate-400 border border-slate-700 cursor-not-allowed opacity-60'
+                  : activeCondition === 'sunny'
+                  ? 'bg-amber-50 text-amber-800/70 border border-amber-200 cursor-not-allowed opacity-75'
+                  : activeCondition === 'cloudy'
+                  ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed opacity-75'
+                  : 'bg-sky-50 text-sky-700 border border-sky-200 cursor-not-allowed opacity-75'
                 : activeCondition === 'sunny'
-                ? 'bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-soft'
+                ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-soft'
                 : activeCondition === 'cloudy'
                 ? 'bg-slate-700 hover:bg-slate-800 text-white shadow-sm'
-                : 'bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-soft'
+                : 'bg-sky-600 hover:bg-sky-700 text-white shadow-soft'
             }`}
           >
             Tutup Atap

@@ -52,7 +52,7 @@ export function Button({
       disabled={disabled || isLoading}
       onClick={onClick}
       className={`${baseStyles} ${sizeStyles[size] || sizeStyles.md} ${
-        variantStyles[variant] || variantStyles.primary
+        variantStyles[variant] ?? variantStyles.primary
       } ${className}`}
       {...props}
     >
